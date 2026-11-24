@@ -71,6 +71,13 @@ const PlentiAPI = {
 
     async getMe() {
       return PlentiAPI.request('/auth/me', { method: 'GET' });
+    },
+
+    async updateProfile(userData) {
+      return PlentiAPI.request('/auth/updatedetails', {
+        method: 'PUT',
+        body: JSON.stringify(userData)
+      });
     }
   },
 

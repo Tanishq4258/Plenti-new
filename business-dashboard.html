@@ -343,12 +343,16 @@
 
               <!-- Image Upload & Preview -->
               <div class="form-group">
-                <label class="form-label">Food Image Upload</label>
+                <label class="form-label">Food Image</label>
                 <div class="image-dropzone" id="newListingDropzone">
                   <div style="font-size:2rem; margin-bottom:6px;">📸</div>
-                  <div style="font-size:0.9rem; font-weight:700; color:var(--dash-text);">Click to upload food photo</div>
-                  <div style="font-size:0.75rem; color:var(--dash-text-muted); margin-top:2px;">PNG, JPG up to 5MB (or uses high-resolution bakery placeholder)</div>
+                  <div style="font-size:0.9rem; font-weight:700; color:var(--dash-text);">Click to upload your food photo</div>
+                  <div style="font-size:0.75rem; color:var(--dash-text-muted); margin-top:2px;">Upload from your computer or phone (PNG, JPG up to 5MB)</div>
                   <input type="file" id="newListingImageFile" accept="image/*" style="display:none;" />
+                </div>
+                <div style="margin-top: 10px;">
+                  <label class="form-label" for="newListingImageUrl" style="font-size:0.8rem;">Or paste direct image URL (optional)</label>
+                  <input type="url" id="newListingImageUrl" class="form-input" placeholder="https://example.com/food-photo.jpg" />
                 </div>
                 <div class="image-preview-box" id="imagePreviewBox">
                   <img id="previewImgTag" src="" alt="Preview" />
@@ -368,12 +372,12 @@
                 </div>
               </div>
 
-              <!-- Customer Instructions & Auto-Expiry Notice -->
+              <!-- Customer Instructions & Auto-Removal Notice -->
               <div class="form-group" style="margin-bottom: 16px;">
                 <label class="form-label" for="newListingInstructions">Customer Instructions &amp; Pickup Notes</label>
                 <input type="text" id="newListingInstructions" class="form-input" placeholder="e.g. Please bring an eco bag; show 4-digit code at register." />
                 <span style="font-size: 0.76rem; color: var(--dash-text-muted); margin-top: 6px; display: flex; align-items: center; gap: 6px;">
-                  <span>⚡ <strong>Smart Auto-Removal:</strong> No expiration date needed. Food auto-expires when sold out, at next morning 4:00 AM, or when your store closes.</span>
+                  <span>⚡ <strong>Smart Auto-Removal:</strong> Listings auto-remove once sold out, at 4:00 AM next morning, or when your store closes.</span>
                 </span>
               </div>
 

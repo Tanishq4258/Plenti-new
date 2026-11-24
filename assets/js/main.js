@@ -70,6 +70,9 @@ function initAuthNavbarState() {
 
     if (navActions) {
       navActions.innerHTML = `
+        <a href="profile.html" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+          <span>📦 My Orders</span>
+        </a>
         <span style="font-size:0.9rem; font-weight:700; color:var(--color-primary-dark); display:inline-flex; align-items:center; gap:6px;">
           👋 Hi, <strong>${displayName}</strong>
         </span>
@@ -82,7 +85,8 @@ function initAuthNavbarState() {
         <div style="font-weight:700; font-size:1rem; color:var(--color-primary-dark); margin-bottom:8px;">
           👋 Signed in as <strong>${displayName}</strong>
         </div>
-        <button class="btn btn-outline" style="width:100%;" onclick="handleLogout()">Log Out</button>
+        <a href="profile.html" class="btn btn-primary btn-sm" style="width:100%; display:block; text-align:center; margin-bottom:8px;">📦 My Orders &amp; Profile</a>
+        <button class="btn btn-outline btn-sm" style="width:100%;" onclick="handleLogout()">Log Out</button>
       `;
     }
   } catch (err) {
@@ -463,7 +467,10 @@ async function handleReservationSubmit() {
     `;
 
     modalFooter.innerHTML = `
-      <button type="button" class="btn btn-primary" style="width:100%;" onclick="closeFoodModal();">
+      <a href="profile.html" class="btn btn-primary" style="width:100%; text-align:center; display:block; margin-bottom:8px;">
+        View in My Orders &amp; Pickups →
+      </a>
+      <button type="button" class="btn btn-outline" style="width:100%;" onclick="closeFoodModal();">
         Done &amp; Return to Marketplace ✓
       </button>
     `;

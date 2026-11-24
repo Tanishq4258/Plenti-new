@@ -449,10 +449,18 @@ function initAddListingForm() {
         return;
       }
 
+      const manualUrl = document.getElementById("newListingImageUrl")?.value.trim();
       const previewImg = document.getElementById("previewImgTag");
-      const imageUrl = (previewImg && previewImg.src && !previewImg.src.includes("window.location"))
-        ? previewImg.src
-        : "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80";
+      const hasUploaded = previewImg && previewImg.src && !previewImg.src.includes("window.location") && (previewImg.src.startsWith("data:") || previewImg.src.startsWith("http"));
+
+      let imageUrl;
+      if (manualUrl) {
+        imageUrl = manualUrl;
+      } else if (hasUploaded) {
+        imageUrl = previewImg.src;
+      } else {
+        imageUrl = getCategoryImage(cat);
+      }
 
       const submitBtn = form.querySelector("button[type='submit']");
       if (submitBtn) {
@@ -902,6 +910,26 @@ function initBusinessProfileForm() {
 }
 
 // ==================== HELPERS ====================
+function getCategoryImage(category) {
+  const cat = (category || "").toLowerCase();
+  if (cat.includes("bake") || cat.includes("bread") || cat.includes("croissant")) {
+    return "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80";
+  }
+  if (cat.includes("dessert") || cat.includes("cake") || cat.includes("pastry") || cat.includes("sweet")) {
+    return "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=600&q=80";
+  }
+  if (cat.includes("bever") || cat.includes("drink") || cat.includes("coffee") || cat.includes("tea") || cat.includes("juice")) {
+    return "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80";
+  }
+  if (cat.includes("snack") || cat.includes("fast") || cat.includes("burger") || cat.includes("pizza") || cat.includes("puff")) {
+    return "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=600&q=80";
+  }
+  if (cat.includes("grocer") || cat.includes("fruit") || cat.includes("veg")) {
+    return "https://images.unsplash.com/photo-1610348725531-843dff563e2c?auto=format&fit=crop&w=600&q=80";
+  }
+  return "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
+}
+
 function showBizToast(msg) {
   let toast = document.querySelector(".toast-notice");
   if (!toast) {
