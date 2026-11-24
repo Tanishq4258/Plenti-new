@@ -1,11 +1,111 @@
 const Listing = require('../models/Listing');
 const Business = require('../models/Business');
 
+// Helper to determine if a restaurant's operating hours have ended for today
+function isRestaurantClosed(operatingHours, now = new Date()) {
+  if (!operatingHours || typeof operatingHours !== 'string') return false;
+  try {
+    const parts = operatingHours.split('-');
+    if (parts.length === 2) {
+      const closePart = parts[1].trim();
+      const match = closePart.match(/(\d{1,2}):?(\d{2})?\s*(AM|PM)?/i);
+      if (match) {
+        let hour = parseInt(match[1], 10);
+        const min = parseInt(match[2] || '0', 10);
+        const meridian = match[3] ? match[3].toUpperCase() : null;
+        if (meridian === 'PM' && hour < 12) hour += 12;
+        if (meridian === 'AM' && hour === 12) hour = 0;
+
+        const currentHour = now.getHours();
+        const currentMin = now.getMinutes();
+
+        if (currentHour > hour || (currentHour === hour && currentMin >= min)) {
+          return true;
+        }
+      }
+    }
+  } catch (e) {
+    return false;
+  }
+  return false;
+}
+
+// Automatically expire listings: food finished (quantity <= 0), next morning 4:00 AM, or restaurant closed
+async function autoExpireListings() {
+  try {
+    const now = new Date();
+
+    // 1. Mark any active listing with 0 portions as sold out
+    await Listing.updateMany(
+      { status: 'active', quantity: { $lte: 0 } },
+      { $set: { status: 'sold_out' } }
+    );
+
+    // 2. Mark any active listing with past expiryDate as expired
+    await Listing.updateMany(
+      { status: 'active', expiryDate: { $lte: now } },
+      { $set: { status: 'expired' } }
+    );
+
+    // 3. Check next-morning 4:00 AM cutoff & restaurant operating hours
+    const activeListings = await Listing.find({ status: 'active' }).populate('business');
+    for (const item of activeListings) {
+      const created = new Date(item.createdAt || item._id.getTimestamp());
+      // Next morning 4:00 AM from creation date
+      const nextMorning4AM = new Date(
+        created.getFullYear(),
+        created.getMonth(),
+        created.getDate() + 1,
+        4,
+        0,
+        0,
+        0
+      );
+
+      let shouldExpire = false;
+
+      // Rule A: Next morning 4:00 AM has passed
+      if (now >= nextMorning4AM) {
+        shouldExpire = true;
+      }
+
+      // Rule B: Pickup window has ended today (with 15-minute buffer)
+      if (!shouldExpire && item.pickupEnd) {
+        const parts = item.pickupEnd.split(':').map(n => parseInt(n, 10));
+        if (!isNaN(parts[0])) {
+          const pickupEndToday = new Date(created);
+          pickupEndToday.setHours(parts[0], parts[1] || 0, 0, 0);
+          if (now > new Date(pickupEndToday.getTime() + 15 * 60 * 1000)) {
+            shouldExpire = true;
+          }
+        }
+      }
+
+      // Rule C: Restaurant is closed for the day
+      if (!shouldExpire && item.business && item.business.operatingHours) {
+        if (isRestaurantClosed(item.business.operatingHours, now)) {
+          shouldExpire = true;
+        }
+      }
+
+      if (shouldExpire) {
+        item.status = 'expired';
+        await item.save();
+      }
+    }
+  } catch (err) {
+    console.warn('[Listing] Auto-expire check notice:', err.message);
+  }
+}
+
 // @desc    Get all active surplus listings with filter & search
 // @route   GET /api/listings
 // @access  Public
 exports.getListings = async (req, res) => {
   try {
+    // Run automated lifecycle check before returning listings
+    await autoExpireListings();
+
     const { category, search, status, businessId } = req.query;
     let query = {};
 
@@ -92,6 +192,18 @@ exports.createListing = async (req, res) => {
         ? Math.round(((originalPrice - discountedPrice) / originalPrice) * 100)
         : 0;
 
+    // Auto-calculate expiration date: 4:00 AM next morning (no manual input required)
+    const now = new Date();
+    const autoExpiryNextMorning4AM = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+      4,
+      0,
+      0,
+      0
+    );
+
     const listing = await Listing.create({
       business: business._id,
       title,
@@ -104,7 +216,7 @@ exports.createListing = async (req, res) => {
       image: image || 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=80',
       pickupStart: pickupStart || '18:00',
       pickupEnd: pickupEnd || '21:30',
-      expiryDate: expiryDate || new Date(Date.now() + 24 * 60 * 60 * 1000),
+      expiryDate: autoExpiryNextMorning4AM,
       instructions: instructions || 'Show your 4-digit pickup code upon counter collection.',
       status: Number(quantity) > 0 ? 'active' : 'sold_out'
     });

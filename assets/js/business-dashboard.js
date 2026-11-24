@@ -846,6 +846,21 @@ function renderBusinessAnalytics() {
   setElText("analyticsTotalOrders", orders);
   setElText("analyticsAvgOrderVal", `₹${avg}`);
   setElText("analyticsFoodSavedKg", `${bizState.stats.foodRescuedKg || 0} kg`);
+
+  // Render top selling / popular boxes from real listings
+  const topListEl = document.getElementById("bizTopSellingList");
+  if (topListEl) {
+    if (bizState.listings.length === 0) {
+      topListEl.innerHTML = `<div style="color:var(--dash-text-muted); font-size:0.85rem; padding: 12px 0;">No listings yet. Add your surplus food boxes to track performance.</div>`;
+    } else {
+      topListEl.innerHTML = bizState.listings.slice(0, 5).map((l, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--dash-border);">
+          <div><strong>${idx + 1}. ${escapeHtml(l.name)}</strong></div>
+          <span class="badge badge-${l.status}">${l.availableQty} portions remaining</span>
+        </div>
+      `).join("");
+    }
+  }
 }
 
 // ==================== PROFILE FORM ====================

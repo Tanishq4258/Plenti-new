@@ -368,17 +368,13 @@
                 </div>
               </div>
 
-              <!-- Expiry & Instructions -->
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label" for="newListingExpiry">Expiration Date &amp; Time</label>
-                  <input type="datetime-local" id="newListingExpiry" class="form-input" />
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="newListingInstructions">Customer Instructions</label>
-                  <input type="text" id="newListingInstructions" class="form-input" placeholder="e.g. Please bring an eco bag; show code at register." />
-                </div>
+              <!-- Customer Instructions & Auto-Expiry Notice -->
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label" for="newListingInstructions">Customer Instructions &amp; Pickup Notes</label>
+                <input type="text" id="newListingInstructions" class="form-input" placeholder="e.g. Please bring an eco bag; show 4-digit code at register." />
+                <span style="font-size: 0.76rem; color: var(--dash-text-muted); margin-top: 6px; display: flex; align-items: center; gap: 6px;">
+                  <span>⚡ <strong>Smart Auto-Removal:</strong> No expiration date needed. Food auto-expires when sold out, at next morning 4:00 AM, or when your store closes.</span>
+                </span>
               </div>
 
               <div style="margin-top:20px; display:flex; gap:12px; justify-content:flex-end;">
@@ -514,23 +510,8 @@
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
             <div class="dash-chart-card">
               <h3 style="font-size:1.15rem; font-weight:800; color:var(--dash-text); margin-bottom:14px;">Top Selling Surplus Boxes</h3>
-              <div style="display:flex; flex-direction:column; gap:12px; font-size:0.9rem;">
-                <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--dash-border);">
-                  <div><strong>1. Artisan Bakery Surprise Box</strong></div>
-                  <span class="badge badge-completed">184 boxes sold</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--dash-border);">
-                  <div><strong>2. Assorted French Croissant Duo</strong></div>
-                  <span class="badge badge-completed">82 boxes sold</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--dash-border);">
-                  <div><strong>3. Country Sourdough Loaf &amp; Buns</strong></div>
-                  <span class="badge badge-completed">46 boxes sold</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <div><strong>4. Evening Veggie Puff Pack</strong></div>
-                  <span class="badge badge-completed">30 boxes sold</span>
-                </div>
+              <div id="bizTopSellingList" style="display:flex; flex-direction:column; gap:12px; font-size:0.9rem;">
+                <div style="color:var(--dash-text-muted); font-size:0.85rem; padding: 12px 0;">No items sold yet. Published surplus food items will appear here once purchased.</div>
               </div>
             </div>
 
