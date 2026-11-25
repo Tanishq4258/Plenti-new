@@ -68,24 +68,52 @@ function initAuthNavbarState() {
     const mobileNavActions = document.getElementById('mobileNavActions');
     const displayName = user.name || user.first_name || 'Food Hero';
 
+    const role = user.role || user.account_type || 'customer';
+
     if (navActions) {
+      let portalBtn = '';
+      if (role === 'admin') {
+        portalBtn = `
+          <a href="admin-dashboard.html" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; border-color:#4F46E5; color:#4F46E5;">
+            <span>🛡️ Admin Portal</span>
+          </a>
+        `;
+      } else if (role === 'business') {
+        portalBtn = `
+          <a href="business-dashboard.html" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+            <span>🏪 Merchant Portal</span>
+          </a>
+        `;
+      } else {
+        portalBtn = `
+          <a href="profile.html" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+            <span>📦 My Orders</span>
+          </a>
+        `;
+      }
+
       navActions.innerHTML = `
-        <a href="profile.html" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
-          <span>📦 My Orders</span>
-        </a>
+        ${portalBtn}
         <span style="font-size:0.9rem; font-weight:700; color:var(--color-primary-dark); display:inline-flex; align-items:center; gap:6px;">
-          👋 Hi, <strong>${displayName}</strong>
+          👋 ${role === 'admin' ? 'Admin' : (role === 'business' ? 'Partner' : 'Hi')}, <strong>${displayName}</strong>
         </span>
         <button class="btn btn-outline btn-sm" onclick="handleLogout()">Log Out</button>
       `;
     }
 
     if (mobileNavActions) {
+      let mobilePortalLink = '<a href="profile.html" class="btn btn-primary btn-sm" style="width:100%; display:block; text-align:center; margin-bottom:8px;">📦 My Orders &amp; Profile</a>';
+      if (role === 'admin') {
+        mobilePortalLink = '<a href="admin-dashboard.html" class="btn btn-primary btn-sm" style="width:100%; display:block; text-align:center; margin-bottom:8px; background:#4F46E5;">🛡️ Admin Dashboard</a>';
+      } else if (role === 'business') {
+        mobilePortalLink = '<a href="business-dashboard.html" class="btn btn-primary btn-sm" style="width:100%; display:block; text-align:center; margin-bottom:8px;">🏪 Merchant Portal</a>';
+      }
+
       mobileNavActions.innerHTML = `
         <div style="font-weight:700; font-size:1rem; color:var(--color-primary-dark); margin-bottom:8px;">
           👋 Signed in as <strong>${displayName}</strong>
         </div>
-        <a href="profile.html" class="btn btn-primary btn-sm" style="width:100%; display:block; text-align:center; margin-bottom:8px;">📦 My Orders &amp; Profile</a>
+        ${mobilePortalLink}
         <button class="btn btn-outline btn-sm" style="width:100%;" onclick="handleLogout()">Log Out</button>
       `;
     }

@@ -38,10 +38,23 @@ const bizState = {
 let pollTimer = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // Check auth
+  // Check auth and role
   const token = localStorage.getItem("plenti_access_token");
+  const userStr = localStorage.getItem("plenti_user");
+  let user = null;
+  try {
+    user = userStr ? JSON.parse(userStr) : null;
+  } catch (e) {}
+
   if (!token) {
     window.location.href = "login.html?redirect=business-dashboard.html";
+    return;
+  }
+
+  // Customers must NOT access the Business Dashboard
+  if (!user || (user.role !== "business" && user.role !== "admin")) {
+    alert("Access Denied: Only registered food businesses and platform administrators have permission to access the Business Portal.");
+    window.location.href = "index.html";
     return;
   }
 
@@ -71,10 +84,13 @@ async function fetchAllBusinessData() {
   try {
     // 1. Fetch current profile
     const meRes = await PlentiAPI.auth.getMe().catch(() => null);
+    if (!meRes || !meRes.user || (meRes.user.role !== "business" && meRes.user.role !== "admin")) {
+      alert("Access Denied: Customers cannot access the business dashboard.");
+      window.location.href = "index.html";
+      return;
+    }
+
     if (meRes && meRes.user) {
-      if (meRes.user.role !== "business" && meRes.user.role !== "admin") {
-        showBizToast("Notice: You are logged in as customer. Business features may be limited.");
-      }
       if (meRes.business) {
         bizState.businessId = meRes.business._id;
         bizState.profile.name = meRes.business.businessName || meRes.user.name;

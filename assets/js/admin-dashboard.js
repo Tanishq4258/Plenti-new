@@ -28,8 +28,25 @@ let adminPollTimer = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
   const token = localStorage.getItem("plenti_access_token");
+  const userStr = localStorage.getItem("plenti_user");
+  let user = null;
+  try {
+    user = userStr ? JSON.parse(userStr) : null;
+  } catch (e) {}
+
   if (!token) {
     window.location.href = "login.html?redirect=admin-dashboard.html";
+    return;
+  }
+
+  // Strict RBAC: Only Admin can access the Admin Portal
+  if (!user || user.role !== "admin") {
+    alert("Access Denied: Only platform administrators have permission to access the Admin Portal.");
+    if (user && user.role === "business") {
+      window.location.href = "business-dashboard.html";
+    } else {
+      window.location.href = "index.html";
+    }
     return;
   }
 
@@ -62,6 +79,14 @@ async function fetchAllAdminData() {
   if (!window.PlentiAPI) return;
 
   try {
+    // Verify admin role with server
+    const meRes = await PlentiAPI.auth.getMe().catch(() => null);
+    if (!meRes || !meRes.user || meRes.user.role !== "admin") {
+      alert("Access Denied: Your account does not have administrator privileges.");
+      window.location.href = "login.html";
+      return;
+    }
+
     // 1. Overview metrics
     const ovRes = await PlentiAPI.admin.getOverview().catch(() => null);
     if (ovRes && ovRes.data) {
